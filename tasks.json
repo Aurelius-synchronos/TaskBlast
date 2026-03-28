@@ -1,0 +1,142 @@
+[
+  {
+    "id": "20260328_002357",
+    "source": "ugh ok so basically the thing with the website needs fixing like the checkout button doesnt work and i said id get back to mike about the partnership thing and also we really need to post something on instagram its been like two weeks and dont forget the invoice for march hasnt gone out yet that needs to happen like today",
+    "extracted_at": "2026-03-28T00:23:57.732580",
+    "tasks": [
+      {
+        "task": "Fix the checkout button on the website",
+        "priority": "high",
+        "category": "TECH",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open browser dev tools on the checkout page and check console for JavaScript errors",
+        "completed": false
+      },
+      {
+        "task": "Send out the March invoice",
+        "priority": "high",
+        "category": "FINANCE",
+        "deadline": "today",
+        "owner": null,
+        "next_action": "Open invoicing software and locate the March invoice draft to review and send",
+        "completed": false
+      },
+      {
+        "task": "Get back to Mike about the partnership thing",
+        "priority": "medium",
+        "category": "COMMS",
+        "deadline": null,
+        "owner": "Mike",
+        "next_action": "Open email and draft reply to Mike with partnership decision or questions",
+        "completed": false
+      },
+      {
+        "task": "Post content on Instagram",
+        "priority": "medium",
+        "category": "COMMS",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open Instagram app and draft a post with a recent photo or announcement",
+        "completed": false
+      }
+    ]
+  },
+  {
+    "id": "20260328_002454",
+    "source": "Fix the server, call the client, rewrite the homepage, update the app, speak to HR, review the contracts, send the invoices, brief the team, update the roadmap, cancel the old subscriptions.",
+    "extracted_at": "2026-03-28T00:24:54.891791",
+    "tasks": [
+      {
+        "task": "Fix the server",
+        "priority": "high",
+        "category": "TECH",
+        "deadline": null,
+        "owner": null,
+        "next_action": "SSH into server and check error logs in /var/log to identify the issue",
+        "completed": true
+      },
+      {
+        "task": "Call the client",
+        "priority": "high",
+        "category": "COMMS",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open CRM, pull up client contact details, and dial their primary number",
+        "completed": true
+      },
+      {
+        "task": "Send the invoices",
+        "priority": "high",
+        "category": "FINANCE",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open accounting software and generate invoice list for unpaid clients",
+        "completed": true
+      },
+      {
+        "task": "Rewrite the homepage",
+        "priority": "medium",
+        "category": "TECH",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open current homepage in browser and list the 3 main sections that need rewriting",
+        "completed": false
+      },
+      {
+        "task": "Update the app",
+        "priority": "medium",
+        "category": "TECH",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open the app repository and review the changelog for pending updates",
+        "completed": false
+      },
+      {
+        "task": "Speak to HR",
+        "priority": "medium",
+        "category": "COMMS",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Send calendar invite to HR contact requesting a 15-minute call",
+        "completed": false
+      },
+      {
+        "task": "Review the contracts",
+        "priority": "medium",
+        "category": "ADMIN",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open contracts folder and identify which contracts are pending review",
+        "completed": false
+      },
+      {
+        "task": "Brief the team",
+        "priority": "medium",
+        "category": "MEETING",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Create a bullet-point agenda document with key updates to share",
+        "completed": false
+      },
+      {
+        "task": "Update the roadmap",
+        "priority": "medium",
+        "category": "ADMIN",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Open roadmap document in project management tool and note items needing changes",
+        "completed": false
+      },
+      {
+        "task": "Cancel the old subscriptions",
+        "priority": "low",
+        "category": "FINANCE",
+        "deadline": null,
+        "owner": null,
+        "next_action": "Log into billing dashboard and export list of all active subscriptions",
+        "completed": false
+      }
+    ]
+  }
+]

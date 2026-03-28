@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskBlast — AI Task Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lime: #C8F135;
+    --lime-dim: rgba(200,241,53,0.1);
+    --orange: #FF5C00;
+    --orange-dim: rgba(255,92,0,0.1);
+    --blue: #4A9EFF;
+    --blue-dim: rgba(74,158,255,0.1);
+    --red: #FF4D4D;
+    --red-dim: rgba(255,77,77,0.1);
+    --black: #0A0A0A;
+    --surface: #101010;
+    --card: #161616;
+    --card2: #1C1C1C;
+    --border: #232323;
+    --border2: #2E2E2E;
+    --muted: #555;
+    --muted2: #888;
+    --white: #F0F0EB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(200,241,53,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,241,53,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 272px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+
+  .sidebar-head {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 0.02em; line-height: 1;
+  }
+
+  .logo span { color: var(--lime); }
+
+  .v-badge {
+    display: inline-block;
+    background: var(--lime-dim); color: var(--lime);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; margin-top: 6px;
+  }
+
+  .sidebar-label {
+    padding: 14px 20px 8px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .history-list {
+    flex: 1; overflow-y: auto; padding: 0 10px 10px;
+  }
+
+  .history-list::-webkit-scrollbar { width: 3px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .h-item {
+    padding: 10px 12px; border-radius: 8px;
+    cursor: pointer; transition: background 0.15s; margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
+  .h-item:hover { background: var(--card2); }
+  .h-item.active { background: var(--card2); border-color: var(--border2); }
+
+  .h-time { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+
+  .h-preview {
+    font-size: 13px; color: var(--muted2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .h-count { font-size: 11px; color: var(--lime); margin-top: 3px; font-weight: 600; }
+  .h-count.zero { color: var(--muted); }
+
+  .h-empty { padding: 16px 12px; font-size: 13px; color: var(--muted); font-style: italic; }
+
+  .sidebar-foot {
+    padding: 10px; border-top: 1px solid var(--border);
+  }
+
+  .btn-clear-hist {
+    width: 100%; background: transparent;
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; padding: 8px; cursor: pointer; transition: all 0.15s;
+  }
+
+  .btn-clear-hist:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── Main ── */
+  .main { flex: 1; padding: 44px 40px 80px; max-width: 740px; }
+
+  .page-header { margin-bottom: 32px; animation: fadeUp 0.5s ease both; }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 7vw, 68px);
+    line-height: 0.95;
+  }
+
+  .page-title span { color: var(--lime); }
+  .page-sub { margin-top: 10px; font-size: 15px; color: var(--muted2); line-height: 1.6; max-width: 400px; }
+
+  /* ── Input card ── */
+  .input-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 14px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  .field-label {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--white); font-family: 'DM Sans', sans-serif;
+    font-size: 15px; line-height: 1.7; resize: none;
+    min-height: 120px; caret-color: var(--lime);
+  }
+
+  textarea::placeholder { color: #2a2a2a; }
+
+  .input-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  .char-hint { font-size: 12px; color: var(--muted); }
+
+  .btn-row { display: flex; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--border2); color: var(--white); }
+
+  .btn-primary { background: var(--lime); color: var(--black); padding: 8px 22px; }
+  .btn-primary:hover { background: #d4f542; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 13px; height: 13px;
+    border: 2px solid rgba(0,0,0,0.2); border-top-color: var(--black);
+    border-radius: 50%; animation: spin 0.6s linear infinite; display: none;
+  }
+
+  .btn-primary.loading .spinner { display: block; }
+  .btn-primary.loading .btn-label { display: none; }
+
+  /* ── Error ── */
+  .error-box {
+    display: none; background: var(--red-dim);
+    border: 1px solid rgba(255,77,77,0.2);
+    border-radius: 10px; padding: 12px 16px;
+    color: var(--red); font-size: 14px; margin-bottom: 14px;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* ── Stats ── */
+  .stats {
+    display: none; gap: 10px; margin-bottom: 14px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .stats.visible { display: flex; }
+
+  .stat {
+    flex: 1; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; text-align: center;
+  }
+
+  .stat-n {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; line-height: 1;
+  }
+
+  .stat-n.total { color: var(--white); }
+  .stat-n.high { color: var(--red); }
+  .stat-n.med { color: var(--orange); }
+  .stat-n.low { color: var(--lime); }
+  .stat-n.done { color: var(--muted2); }
+
+  .stat-l {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-top: 2px;
+  }
+
+  /* ── Output ── */
+  .output { display: none; animation: fadeUp 0.4s ease both; }
+  .output.visible { display: block; }
+
+  .output-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .output-title {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime);
+  }
+
+  .saved-pill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--muted);
+  }
+
+  .saved-dot { width: 6px; height: 6px; background: var(--lime); border-radius: 50%; }
+
+  /* ── Task cards ── */
+  .task-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 10px;
+    animation: taskIn 0.35s ease both; transition: border-color 0.2s, opacity 0.3s;
+  }
+
+  .task-card:hover { border-color: var(--border2); }
+  .task-card.p-high { border-left: 3px solid var(--red); }
+  .task-card.p-medium { border-left: 3px solid var(--orange); }
+  .task-card.p-low { border-left: 3px solid var(--lime); }
+  .task-card.completed { opacity: 0.45; }
+
+  .task-top { display: flex; align-items: flex-start; gap: 12px; }
+
+  .task-check {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 2px solid var(--border2); border-radius: 5px;
+    margin-top: 2px; cursor: pointer; transition: all 0.2s; position: relative;
+  }
+
+  .task-check.checked { background: var(--lime); border-color: var(--lime); }
+
+  .task-check.checked::after {
+    content: '';
+    position: absolute; left: 3px; top: 0;
+    width: 5px; height: 9px;
+    border: 2px solid var(--black);
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-text {
+    font-size: 15px; font-weight: 500; line-height: 1.5;
+    color: var(--white); margin-bottom: 8px; transition: all 0.2s;
+  }
+
+  .task-text.done { text-decoration: line-through; color: var(--muted); }
+
+  .task-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+  .tag {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 5px; letter-spacing: 0.02em;
+  }
+
+  .tag-high { background: var(--red-dim); color: var(--red); }
+  .tag-medium { background: var(--orange-dim); color: var(--orange); }
+  .tag-low { background: var(--lime-dim); color: var(--lime); }
+  .tag-cat { background: rgba(255,255,255,0.04); color: var(--muted2); }
+  .tag-deadline { background: var(--orange-dim); color: #FF8C42; }
+  .tag-owner { background: var(--blue-dim); color: var(--blue); }
+
+  .next-action {
+    margin-top: 10px; padding: 10px 12px;
+    background: rgba(200,241,53,0.03);
+    border: 1px solid rgba(200,241,53,0.08);
+    border-radius: 8px;
+  }
+
+  .na-label {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--lime); margin-bottom: 4px;
+  }
+
+  .na-text { font-size: 13px; color: var(--muted2); line-height: 1.5; }
+
+  /* ── Copy bar ── */
+  .copy-bar {
+    display: none; justify-content: flex-end; margin-top: 14px;
+  }
+
+  .copy-bar.visible { display: flex; }
+
+  .btn-copy {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted2); font-size: 13px; padding: 7px 16px;
+  }
+
+  .btn-copy:hover { color: var(--white); border-color: var(--border2); }
+  .btn-copy.copied { color: var(--lime); border-color: rgba(200,241,53,0.3); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes taskIn {
+    from { opacity: 0; transform: translateX(-5px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 680px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">TASK<span>BLAST</span></div>
+      <div class="v-badge">v3 — Intelligence System</div>
+    </div>
+    <div class="sidebar-label">Session history</div>
+    <div class="history-list" id="history-list">
+      <div class="h-empty">No sessions yet.</div>
+    </div>
+    <div class="sidebar-foot">
+      <button class="btn-clear-hist" onclick="clearHistory()">Clear all history</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <div class="page-header">
+      <h1 class="page-title">TASK<span>BLAST</span></h1>
+      <p class="page-sub">Dump messy notes. Get structured, prioritised, actionable tasks — instantly.</p>
+    </div>
+
+    <div class="input-card">
+      <div class="field-label">Your messy paragraph</div>
+      <textarea id="input" placeholder="e.g. So we need the report done by Thursday, someone should email Dave, the website's been broken for weeks..."></textarea>
+      <div class="input-foot">
+        <span class="char-hint"><span id="char-n">0</span> chars · Ctrl+Enter to extract</span>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
+          <button class="btn btn-primary" id="extract-btn" onclick="extractTasks()">
+            <div class="spinner"></div>
+            <span class="btn-label">Extract Tasks ↗</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <div class="stats" id="stats">
+      <div class="stat"><div class="stat-n total" id="s-total">0</div><div class="stat-l">Total</div></div>
+      <div class="stat"><div class="stat-n high" id="s-high">0</div><div class="stat-l">High</div></div>
+      <div class="stat"><div class="stat-n med" id="s-med">0</div><div class="stat-l">Medium</div></div>
+      <div class="stat"><div class="stat-n low" id="s-low">0</div><div class="stat-l">Low</div></div>
+      <div class="stat"><div class="stat-n done" id="s-done">0</div><div class="stat-l">Done</div></div>
+    </div>
+
+    <div class="output" id="output">
+      <div class="output-head">
+        <span class="output-title">Extracted &amp; prioritised tasks</span>
+        <div class="saved-pill"><div class="saved-dot"></div><span>Saved</span></div>
+      </div>
+      <div id="task-list"></div>
+      <div class="copy-bar" id="copy-bar">
+        <button class="btn btn-copy btn-ghost" id="copy-btn" onclick="copyTasks()">Copy as markdown</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const inputEl = document.getElementById('input');
+  let currentTasks = [];
+  let currentSessionId = null;
+
+  // Char counter
+  inputEl.addEventListener('input', () => {
+    document.getElementById('char-n').textContent = inputEl.value.length;
+  });
+
+  // Ctrl+Enter shortcut
+  inputEl.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') extractTasks();
+  });
+
+  // ── Extract ──────────────────────────────────
+  async function extractTasks() {
+    const paragraph = inputEl.value.trim();
+    if (!paragraph) { inputEl.focus(); return; }
+
+    const btn = document.getElementById('extract-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    document.getElementById('error-box').classList.remove('visible');
+    document.getElementById('output').classList.remove('visible');
+    document.getElementById('stats').classList.remove('visible');
+
+    try {
+      const res = await fetch('/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paragraph })
+      });
+
+      const data = await res.json();
+      if (data.error) { showError(data.error); return; }
+
+      currentTasks = data.tasks;
+      currentSessionId = data.session_id;
+      renderTasks(currentTasks);
+      renderStats(currentTasks);
+      loadHistory();
+
+    } catch (e) {
+      showError('Cannot reach server. Make sure app.py is running.');
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  // ── Render tasks ─────────────────────────────
+  function renderTasks(tasks, sessionId) {
+    const sid = sessionId || currentSessionId;
+    const list = document.getElementById('task-list');
+    list.innerHTML = '';
+
+    tasks.forEach((t, i) => {
+      const card = document.createElement('div');
+      card.className = `task-card p-${t.priority}${t.completed ? ' completed' : ''}`;
+      card.style.animationDelay = `${i * 0.06}s`;
+
+      // Tags
+      let tags = `<span class="tag tag-${t.priority}">${t.priority.toUpperCase()}</span>`;
+      if (t.category) tags += `<span class="tag tag-cat">${t.category}</span>`;
+      if (t.deadline) tags += `<span class="tag tag-deadline">⏰ ${t.deadline}</span>`;
+      if (t.owner)    tags += `<span class="tag tag-owner">👤 ${t.owner}</span>`;
+
+      // Next action
+      const na = t.next_action ? `
+        <div class="next-action">
+          <div class="na-label">Next action</div>
+          <div class="na-text">${t.next_action}</div>
+        </div>` : '';
+
+      card.innerHTML = `
+        <div class="task-top">
+          <div class="task-check${t.completed ? ' checked' : ''}" data-index="${i}" data-session="${sid}"></div>
+          <div class="task-body">
+            <div class="task-text${t.completed ? ' done' : ''}">${t.task}</div>
+            <div class="task-meta">${tags}</div>
+            ${na}
+          </div>
+        </div>`;
+
+      // Checkbox click — persists to server
+      card.querySelector('.task-check').addEventListener('click', function() {
+        const idx = parseInt(this.dataset.index);
+        const session = this.dataset.session;
+        const nowDone = !this.classList.contains('checked');
+
+        this.classList.toggle('checked');
+        const textEl = this.closest('.task-card').querySelector('.task-text');
+        textEl.classList.toggle('done');
+        this.closest('.task-card').classList.toggle('completed');
+
+        // Update local state
+        currentTasks[idx].completed = nowDone;
+        renderStats(currentTasks);
+
+        // Persist to disk
+        fetch('/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: session,
+            task_index: idx,
+            completed: nowDone
+          })
+        });
+      });
+
+      list.appendChild(card);
+    });
+
+    document.getElementById('output').classList.add('visible');
+    document.getElementById('copy-bar').classList.add('visible');
+  }
+
+  // ── Stats ────────────────────────────────────
+  function renderStats(tasks) {
+    document.getElementById('s-total').textContent = tasks.length;
+    document.getElementById('s-high').textContent  = tasks.filter(t => t.priority === 'high').length;
+    document.getElementById('s-med').textContent   = tasks.filter(t => t.priority === 'medium').length;
+    document.getElementById('s-low').textContent   = tasks.filter(t => t.priority === 'low').length;
+    document.getElementById('s-done').textContent  = tasks.filter(t => t.completed).length;
+    document.getElementById('stats').classList.add('visible');
+  }
+
+  // ── Copy ─────────────────────────────────────
+  function copyTasks() {
+    const md = currentTasks.map(t => {
+      const check = t.completed ? '[x]' : '[ ]';
+      let line = `- ${check} ${t.task}`;
+      if (t.deadline) line += ` [deadline: ${t.deadline}]`;
+      if (t.owner)    line += ` [owner: ${t.owner}]`;
+      return line;
+    }).join('\n');
+
+    navigator.clipboard.writeText(md).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy as markdown';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // ── Clear ────────────────────────────────────
+  function clearAll() {
+    inputEl.value = '';
+    document.getElementById('char-n').textContent = '0';
+    document.getElementById('output').classList.remove('visible');
+    document.getElementById('stats').classList.remove('visible');
+    document.getElementById('error-box').classList.remove('visible');
+    document.getElementById('task-list').innerHTML = '';
+    currentTasks = [];
+    currentSessionId = null;
+    inputEl.focus();
+  }
+
+  // ── History ──────────────────────────────────
+  async function loadHistory() {
+    try {
+      const res = await fetch('/history');
+      const sessions = await res.json();
+      const list = document.getElementById('history-list');
+
+      if (!sessions.length) {
+        list.innerHTML = '<div class="h-empty">No sessions yet.</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      [...sessions].reverse().forEach(s => {
+        const done = s.tasks.filter(t => t.completed).length;
+        const item = document.createElement('div');
+        item.className = `h-item${s.id === currentSessionId ? ' active' : ''}`;
+
+        const dt = new Date(s.extracted_at);
+        const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dateStr = dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+        const countClass = s.tasks.length === 0 ? 'zero' : '';
+        const doneStr = done > 0 ? ` · ${done}/${s.tasks.length} done` : '';
+
+        item.innerHTML = `
+          <div class="h-time">${dateStr} · ${timeStr}</div>
+          <div class="h-preview">${s.source}</div>
+          <div class="h-count ${countClass}">${s.tasks.length} tasks${doneStr}</div>`;
+
+        item.onclick = () => {
+          currentTasks = s.tasks;
+          currentSessionId = s.id;
+          renderTasks(s.tasks, s.id);
+          renderStats(s.tasks);
+          // Restore original paragraph text
+          inputEl.value = s.source;
+          document.getElementById('char-n').textContent = s.source.length;
+          // Mark active
+          document.querySelectorAll('.h-item').forEach(el => el.classList.remove('active'));
+          item.classList.add('active');
+        };
+
+        list.appendChild(item);
+      });
+    } catch (e) {}
+  }
+
+  async function clearHistory() {
+    if (!confirm('Clear all saved sessions?')) return;
+    await fetch('/history', { method: 'DELETE' });
+    currentTasks = [];
+    currentSessionId = null;
+    document.getElementById('output').classList.remove('visible');
+    document.getElementById('stats').classList.remove('visible');
+    loadHistory();
+  }
+
+  // ── Error ────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById('error-box');
+    el.textContent = '⚠ ' + msg;
+    el.classList.add('visible');
+  }
+
+  // Load history on start
+  loadHistory();
+</script>
+</body>
+</html>
